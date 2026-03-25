@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRASGA - Paskibra SMKN 6 Koster</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.6); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        .animate-pulse-glow {
+            animation: pulse-glow 3s infinite;
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .delay-400 { animation-delay: 400ms; }
+        .delay-500 { animation-delay: 500ms; }
+        
+        /* Gallery Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Card Hover Effect */
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(245, 158, 11, 0.15);
+        }
+        
+        /* Image Gallery Hover */
+        .gallery-item img {
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        .gallery-item .overlay {
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .gallery-item:hover .overlay {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center animate-pulse-glow">
+              <img src="https://z-cdn-media.chatglm.cn/files/80a8bd87-24da-4888-b5d2-b583aa961aab.jpg?auth_key=1874251981-1ebd298c58f744e185ac0da7842761cd-0-99dc3081063605b94e2c0ccf7569d9ac" alt="Logo Paskibra Serigala">
+                </div>
+                <span class="font-bold text-lg tracking-wide">PRASGA</span>
+            </a>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#beranda" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Beranda</a>
+                <a href="#tentang" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Tentang</a>
+                <a href="#anggota" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Anggota</a>
+                <a href="#galeri" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Galeri</a>
+                <a href="#kontak" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Kontak</a>
+            </div>
+            
+            <button id="mobile-menu-btn" class="md:hidden text-white">
+                <span class="iconify text-2xl" data-icon="mdi:menu"></span>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-zinc-900/95 backdrop-blur-xl border-t border-white/10">
+            <div class="px-6 py-4 flex flex-col gap-4">
+                <a href="#beranda" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Beranda</a>
+                <a href="#tentang" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Tentang</a>
+                <a href="#anggota" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Anggota</a>
+                <a href="#galeri" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Galeri</a>
+                <a href="#kontak" class="text-sm text-zinc-400 hover:text-amber-500 transition-colors">Kontak</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <!-- Background Image -->
+        <div class="absolute inset-0">
+            <img src="https://z-cdn-media.chatglm.cn/files/80a8bd87-24da-4888-b5d2-b583aa961aab.jpg?auth_key=1874251981-1ebd298c58f744e185ac0da7842761cd-0-99dc3081063605b94e2c0ccf7569d9ac" alt="Logo Paskibra Serigala">
+           <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-zinc-950/80 to-transparent"></div>
+        </div>
+        
+        <!-- Decorative Elements -->
+        <div class="absolute top-20 right-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 left-10 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl"></div>
+        
+        <!-- Content -->
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-32 text-center">
+            <div class="animate-fadeInUp opacity-0" style="animation-delay: 100ms">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-500/20 mb-8">
+                    <span class="iconify text-amber-500" data-icon="mdi:wolf"></span>
+                    <span class="text-xs font-medium tracking-wider text-amber-500 uppercase">Paskibra Serigala</span>
+                </div>
+            </div>
+            
+            <h1 class="animate-fadeInUp opacity-0 text-5xl sm:text-6xl lg:text-8xl font-bold leading-tight tracking-tight mb-6" style="animation-delay: 200ms">
+                <span class="gradient-text">PRASGA</span>
+            </h1>
+            
+            <p class="animate-fadeInUp opacity-0 text-xl sm:text-2xl text-zinc-300 font-light mb-4" style="animation-delay: 300ms">
+                Paskibra SMKN 6 Koster
+            </p>
+            
+            <p class="animate-fadeInUp opacity-0 text-base text-zinc-500 max-w-2xl mx-auto mb-10" style="animation-delay: 400ms">
+                Berani, Disiplin, dan Berintegritas. Mengibarkan bendera dengan hati, 
+                memuliakan sang saka merah putih dengan semangat 45.
+            </p>
+            
+            <div class="animate-fadeInUp opacity-0 flex flex-col sm:flex-row gap-4 justify-center" style="animation-delay: 500ms">
+                <a href="#anggota" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-zinc-900 font-semibold rounded-full hover:bg-zinc-200 transition-all duration-300 active:scale-95">
+                    <span class="iconify" data-icon="mdi:account-group"></span>
+                    Lihat Anggota
+                </a>
+                <a href="#galeri" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 font-semibold rounded-full hover:bg-white/10 transition-all duration-300">
+                    <span class="iconify" data-icon="mdi:image-multiple"></span>
+                    Galeri Foto
+                </a>
+            </div>
+            
+            <!-- Stats -->
+            <div class="animate-fadeInUp opacity-0 mt-20 grid grid-cols-3 gap-8 max-w-xl mx-auto" style="animation-delay: 600ms">
+                <div class="text-center">
+                    <div class="text-3xl sm:text-4xl font-bold text-amber-500">22</div>
+                    <div class="text-xs text-zinc-500 uppercase tracking-wider mt-1">Anggota</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl sm:text-4xl font-bold text-amber-500">1</div>
+                    <div class="text-xs text-zinc-500 uppercase tracking-wider mt-1">Pembina</div>
+                </div>
+              <div class="text-center">
+                    <div class="text-3xl sm:text-4xl font-bold text-amber-500">1</div>
+                    <div class="text-xs text-zinc-500 uppercase tracking-wider mt-1">Pelatih</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <span class="iconify text-2xl text-zinc-600" data-icon="mdi:chevron-down"></span>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="tentang" class="py-24 bg-zinc-900 rounded-t-[3rem] relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl"></div>
+        
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <span class="text-xs font-medium tracking-wider text-amber-500 uppercase">Tentang Kami</span>
+                    <h2 class="text-3xl sm:text-4xl font-semibold mt-4 mb-6 tracking-tight">
+                        Paskibra Serigala<br>
+                        <span class="gradient-text">SMKN 6 Koster</span>
+                    </h2>
+                    
+                    <div class="space-y-4 text-zinc-400 leading-relaxed">
+                        <p>
+                            <strong class="text-white">PRASGA (Paskibra Serigala)</strong> adalah ekstrakurikuler Paskibra SMKN 6 Koster 
+                            yang berdiri dengan semangat untuk menghormati dan menjaga kehormatan bendera Merah Putih.
+                        </p>
+                        <p>
+                            Dengan total <strong class="text-amber-500">24 personel</strong> yang terdiri dari 22 anggota aktif, 
+                            1 pembina, dan 1 pelatih, kami berkomitmen untuk menanamkan nilai-nilai kedisiplinan, 
+                            kepemimpinan, dan cinta tanah air.
+                        </p>
+                        <p>
+                        </p>
+                    </div>
+                    
+                    <div class="mt-8 grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-zinc-800/50 rounded-2xl border border-white/5">
+                            <span class="iconify text-3xl text-amber-500 mb-2" data-icon="mdi:shield-check"></span>
+                            <h4 class="font-medium text-white">Disiplin Tinggi</h4>
+                            <p class="text-sm text-zinc-500 mt-1">Melatih kedisiplinan dalam setiap aspek kehidupan</p>
+                        </div>
+                        <div class="p-4 bg-zinc-800/50 rounded-2xl border border-white/5">
+                            <span class="iconify text-3xl text-amber-500 mb-2" data-icon="mdi:account-star"></span>
+                            <h4 class="font-medium text-white">Kepemimpinan</h4>
+                            <p class="text-sm text-zinc-500 mt-1">Membentuk karakter pemimpin masa depan</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl">
+                       <img src="https://z-cdn-media.chatglm.cn/files/babd6935-a1a2-45b0-9771-3cd82ab54c91.jpg?auth_key=1874283454-86533afeff3e409c943d8b7b8e43daee-0-ef48d93f6d9bb09f521d295ef724a82b" alt="Foto Bersama" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute -bottom-6 -left-6 p-6 bg-zinc-950/90 backdrop-blur-xl rounded-2xl border border-white/10 shadow-xl">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-amber-500/10 rounded-xl flex items-center justify-center">
+                               <span class="iconify text-amber-500 text-2xl" data-icon="mdi:flag-variant"></span>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-white">100%</div>
+                                <div class="text-sm text-zinc-500">Keluarga Ke-2</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Members Section -->
+    <section id="anggota" class="py-24 bg-zinc-950">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-xs font-medium tracking-wider text-amber-500 uppercase">Tim Kami</span>
+                <h2 class="text-3xl sm:text-4xl font-semibold mt-4 tracking-tight">
+                    Pengurus & Anggota
+                </h2>
+                <p class="text-zinc-500 mt-4 max-w-xl mx-auto">
+                    24 personel yang siap mengibarkan Merah Putih dengan bangga dan kehormatan
+                </p>
+            </div>
+            
+            <!-- Pembina & Pelatih -->
+            <div class="mb-16">
+                <h3 class="text-lg font-semibold text-amber-500 mb-8 flex items-center gap-3">
+                    <span class="iconify" data-icon="mdi:star-circle"></span>
+                    Pembina & Pelatih
+                </h3>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-6 max-w-3xl">
+                    <!-- Pembina -->
+                     <div class="card-hover group bg-gradient-to-br from-zinc-800 to-zinc-900 rounded-3xl p-6 border border-white/5 relative overflow-hidden" onclick="openLightbox(this)">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
+                        <div class="relative">
+                            <div class="flex items-start gap-4">
+                                <div class="w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-amber-500/30">
+                                    <img src="https://z-cdn-media.chatglm.cn/files/9bae1884-0071-4a0e-95cc-b3a8b1211e7f.jpg?auth_key=1874277454-35e7fd7763f24812b4a757855a4876f5-0-f31e498e62b8a43d22cfae31e515044b" alt="Pembina" class="w-full h-full object-cover">
+                                    </div>
+                                <div class="flex-1">
+                                    <div class="inline-flex items-center gap-1 px-2 py-1 bg-amber-500/10 rounded-full text-xs text-amber-500 mb-2">
+                                        <span class="iconify" data-icon="mdi:crown"></span> Pembina
+                                    </div>
+                                    <h4 class="font-semibold text-lg text-white">Ibu Siti Haryati, S.Pd</h4>
+                                    <p class="text-sm text-zinc-500">Pembina Paskibra</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pelatih -->
+                    <div class="card-hover group bg-gradient-to-br from-zinc-800 to-zinc-900 rounded-3xl p-6 border border-white/5 relative overflow-hidden" onclick="openLightbox(this)">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
+                        <div class="relative">
+                            <div class="flex items-start gap-4">
+                                <div class="w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-amber-500/30">
+                               <img src="https://z-cdn-media.chatglm.cn/files/85ede49a-81ff-46e3-adc8-86b196baf722.jpg?auth_key=1874281530-5d3b571be57c411d991be81d9399a1a6-0-b1f73581750a08816fd204f453e49169" alt="Pelatih" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="inline-flex items-center gap-1 px-2 py-1 bg-amber-500/10 rounded-full text-xs text-amber-500 mb-2">
+                                        <span class="iconify" data-icon="mdi:whistle"></span> Pelatih
+                                    </div>
+                                    <h4 class="font-semibold text-lg text-white">Kang Miftahudin</h4>
+                                    <p class="text-sm text-zinc-500">Pelatih Utama</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Anggota -->
+            <div>
+                <h3 class="text-lg font-semibold text-amber-500 mb-8 flex items-center gap-3">
+                    <span class="iconify" data-icon="mdi:account-group"></span>
+                    Anggota Aktif (22 Orang)
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    <!-- Ketua -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-amber-500/50 mb-3 group-hover:ring-amber-500 transition-all">
+                          <img src="https://z-cdn-media.chatglm.cn/files/4691d6f6-f9f8-4d4e-b771-467c1afeb400.jpg?auth_key=1874282944-fb9f0c5202e242f4a887af1e5f7e2e4d-0-3f5c919c48f7aa4fabae50a7d00bc37b" alt="Sekretaris 1" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Ketua</div>
+                        <h4 class="font-medium text-sm text-white">Ferdian Reza Pratama</h4>
+                        <p class="text-xs text-zinc-600">Protokoler</p>
+                    </div>
+                    
+                    <!-- Wakil Ketua -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                         <img src="https://z-cdn-media.chatglm.cn/files/a6ee6524-550c-4389-888f-4073af27207c.jpg?auth_key=1874331527-cc408b62551948bebed8b3409e7f1a46-0-5bd36a4152eb436dc09ecc5b72b2e60d" alt="Nama Anggota" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Wakil Ketua 1</div>
+                        <h4 class="font-medium text-sm text-white">Marlina</h4>
+                        <p class="text-xs text-zinc-600">Protokoler</p>
+                    </div>
+                    <!-- Wakil Ketua 2 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                         <img src="https://z-cdn-media.chatglm.cn/files/cf260bff-b107-4ddb-aeaf-8e50929a4c64.jpg?auth_key=1874279188-ecc0c3150e334226bcdf055943b568ba-0-d7662db02609e95f450237a8e867e36b" alt="Agung Gunawan Drajat" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Wakil Ketua 2</div>
+                        <h4 class="font-medium text-sm text-white">Lely Amimah</h4>
+                        <p class="text-xs text-zinc-600">Paspampas</p>
+                    </div>
+                    
+                    <!-- Anggota 1 - Bendahara 1 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                             <img src="https://z-cdn-media.chatglm.cn/files/bf48005d-7a68-4e4a-9318-215b3d47eb16.jpg?auth_key=1874359215-5005acf7054e4698913c21ea856832e2-0-bfe1d882e6a475a1d7ee8d7ab6af7bc9" alt="Prestasi Juara" class="w-full h-full object-cover">
+                            </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Bendahara 1</div>
+                        <h4 class="font-medium text-sm text-white">Imas Masti'ah</h4>
+                        <p class="text-xs text-zinc-600">Binlat</p>
+                    </div>
+                    
+                    <!-- Anggota 2 - Bendahara 2 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                          <img src="https://z-cdn-media.chatglm.cn/files/6e4267fe-aa26-4f62-bbdc-8e24a09c0df2.jpg?auth_key=1874359590-4e0f27ab3ec744848efde593c5aa52d0-0-ef1ec024cd5afea2edceac04fe522408" alt="Siti Rianti Aulia" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Bendahara 2</div>
+                        <h4 class="font-medium text-sm text-white">Siti Rianti Aulia</h4>
+                        <p class="text-xs text-zinc-600">Kespas</p>
+                    </div>
+                    <!-- Anggota 3 - Sekretaris 1 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                            <img src="https://z-cdn-media.chatglm.cn/files/3fc25fda-0d18-4518-b5d0-e3e0584f598f.jpg?auth_key=1874413748-6ab37bbf03a0453ca84af286b52b8866-0-04abe2887cecf96d08a3596d13b336e0" alt="Seragam Upacara" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Sekretaris 1</div>
+                        <h4 class="font-medium text-sm text-white">Erlangga Wijaya Saputra</h4>
+                        <p class="text-xs text-zinc-600">Protokoler</p>
+                    </div>
+                    
+                    <!-- Anggota 4 - Sekretaris 2 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                          <img src="https://z-cdn-media.chatglm.cn/files/e84ecde9-bd8b-4961-a78f-9dfc29f0672a.jpg?auth_key=1874413910-6190297bfd514ab0a2b6173634a53f27-0-49e1c00c35bca51759920ffccefa0fa4" alt="Gina Nabilatuzahra" class="w-full h-full object-cover">     
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Sekretaris 2</div>
+                        <h4 class="font-medium text-sm text-white">Voni</h4>
+                        <p class="text-xs text-zinc-600">Kespas</p>
+                    </div>
+                    
+                    <!-- Anggota 5 - Humas 1 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                              <img src="https://z-cdn-media.chatglm.cn/files/7c0cc526-1c5a-4126-ad21-f89a72aa42ae.jpg?auth_key=1874360526-0143a96fc0204492bca3fa83a499ce46-0-f57e907531245c48807211be1dbf5137" alt="Kegiatan Lapangan" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Humas 1</div>
+                        <h4 class="font-medium text-sm text-white">M. Gatfan Al Farisyi</h4>
+                        <p class="text-xs text-zinc-600">Kespas</p>
+                    </div>
+                    
+                    <!-- Anggota 6 - Humas 2 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                            <img src="https://z-cdn-media.chatglm.cn/files/ddd5b22b-1a6a-4198-ba9c-345da73bbc5b.jpg?auth_key=1874414014-5d23507932124663bab1a0a7e0871651-0-54e5aafd79f21eaa2f37cecb47c2116c" alt="Kumpul Bersama" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Humas 2</div>
+                        <h4 class="font-medium text-sm text-white">Vona</h4>
+                        <p class="text-xs text-zinc-600">Paspampas</p>
+                    </div>
+                    
+                    <!-- Anggota 7 - Korlap 1 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                              <img src="https://z-cdn-media.chatglm.cn/files/2e5e3ce0-15e0-485a-b93a-bd100272fe69.jpg?auth_key=1874413828-a05edd34127f47d2a75e61d3f92b753a-0-b9806f174afc7513f7ed069637eac891" alt="Seragam Upacara" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Korlap 1</div>
+                        <h4 class="font-medium text-sm text-white">Riski Mubarok</h4>
+                        <p class="text-xs text-zinc-600">Binlat</p>
+                    </div>
+                    
+                    <!-- Anggota 8 - Korlap 2 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                            <img src="https://z-cdn-media.chatglm.cn/files/5ed50804-a8a6-41fd-aed7-3ab43d504255.jpg?auth_key=1874414559-8ac6b8c464244aadb64617eab9e275a6-0-0788c0746aa5efa56fa70b411fd9defa" alt="Formasi Tim Upacara" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Korlap 2</div>
+                        <h4 class="font-medium text-sm text-white">I Gusti Lanang Arya Dila</h4>
+                        <p class="text-xs text-zinc-600">Binlat</p>
+                    </div>
+                    
+                    <!-- Anggota 9 - Korlap 3 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                         <img src="https://z-cdn-media.chatglm.cn/files/a4ad99ea-d09a-4365-9dff-5892bb9ba221.jpg?auth_key=1874277847-431f1434a68e4181bb05ec8631092761-0-d58d455bd809c7c032fa11af975d1ded" alt="Ketua" class="w-full h-full object-cover">
+                               </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Korlap 3</div>
+                        <h4 class="font-medium text-sm text-white">Hamdani</h4>
+                        <p class="text-xs text-zinc-600">Paspampas</p>
+                    </div>
+                <!-- Anggota 10 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                        <img src="https://z-cdn-media.chatglm.cn/files/79459471-bf06-489b-816b-df54ab775259.png?auth_key=1874255124-49ece92fe5f44098be8fe9dec4a6842a-0-208694e6a9059f829719da937dfbf2b6" alt="Pria di Outdoor" width="500">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Agung Gunawan Drajat</h4>
+                        <p class="text-xs text-zinc-600">Paspampas</p>
+                    </div>
+                    
+                    <!-- Anggota 11 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                         <img src="https://z-cdn-media.chatglm.cn/files/4e1633ec-acec-4066-827b-1ce4ad447d3b.jpg?auth_key=1874363607-d58424b452c24f47b7ee18373e1f772f-0-00ffa4e28d1e799765bbc8d92cbd0484" alt="Seragam Upacara" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">M. Mahesa</h4>
+                        <p class="text-xs text-zinc-600">Binlat</p>
+                    </div>
+                    
+                    <!-- Anggota 12 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                             <img src="https://z-cdn-media.chatglm.cn/files/9bd319be-8421-4dad-9ac3-73cc881b696b.jpg?auth_key=1874327381-61a732a207f64be6b94b7b5985f63220-0-83b825fdd693e178b0418a09500db257" alt="Momen di Pantai" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Gina Nabilatuzahra</h4>
+                        <p class="text-xs text-zinc-600">Protokoler</p>
+                    </div>
+                    
+                    <!-- Anggota 13 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                              <img src="https://z-cdn-media.chatglm.cn/files/10f507c2-82d6-4bc9-89bd-ef9fc682e1bb.jpg?auth_key=1874414618-fe1b682f1a0947ecb89391c371cb1bb9-0-2758876494da278bb6a2382b94067996" alt="Foto Bersama Sekolah" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Rehan Saputra</h4>
+                        <p class="text-xs text-zinc-600">Paspampas</p>
+                    </div>
+                    
+                    <!-- Anggota 14 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                           <img src="https://z-cdn-media.chatglm.cn/files/9095727e-1d0d-40b6-997f-ec4baa2f2822.jpg?auth_key=1874412566-150e9311094240d090039ddf7feaff59-0-caa2aaf07969379a94c03613d9b05dd8" alt="Seragam Upacara" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Herlina</h4>
+                        <p class="text-xs text-zinc-600">Kespas</p>
+                    </div>
+                    
+                    <!-- Anggota 15 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                                <img src="https://z-cdn-media.chatglm.cn/files/0c612a4d-68fb-4b2b-a557-f80e9aeb3bd5.jpg?auth_key=1874414802-af740909f76c47faa801c9526c23d8ad-0-5e3ed81415904e0f05d28cab88b2e87d" alt="Penampilan Tim" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Agung Pramono</h4>
+                        <p class="text-xs text-zinc-600">Binlat</p>
+                    </div>
+                    
+                    <!-- Anggota 16 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                           <img src="https://z-cdn-media.chatglm.cn/files/0ba48bd7-ac33-40c0-8da7-0e64f08f3db1.jpg?auth_key=1874414284-16b3f08e396245288e2cba1dfd3475ae-0-369ed0fe660adf236d6f58b000307283" alt="Formasi Upacara" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Ira Handayani</h4>
+                        <p class="text-xs text-zinc-600">Kespas</p>
+                    </div>
+                    
+                    <!-- Anggota 17 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                            <img src="https://z-cdn-media.chatglm.cn/files/42c508b8-3a80-4499-ae10-9eef7f811a1d.jpg?auth_key=1874359389-bd5fde529d914a0fa12c063384947b53-0-7c0e6d04dc7cc89432faec53045ad0f5" alt="Voni" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Sabilatul Husna</h4>
+                        <p class="text-xs text-zinc-600">Binlat</p>
+                    </div>
+                    
+                    <!-- Anggota 18 -->
+                    <div class="card-hover group bg-zinc-900 rounded-2xl p-4 border border-white/5 text-center" onclick="openLightbox(this)">
+                        <div class="w-16 h-16 mx-auto rounded-xl overflow-hidden ring-2 ring-zinc-700 group-hover:ring-amber-500/50 transition-all mb-3">
+                               <img src="https://z-cdn-media.chatglm.cn/files/e14648b6-9ee9-4d3c-9bef-e4ed63c723fa.jpg?auth_key=1874414885-10671d3772d84e9f913ee45e388388ba-0-40fa2f43fbc3d26576b50e67eb4550b8" alt="Kegiatan Sekolah" class="w-full h-full object-cover">
+                        </div>
+                        <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-800 rounded-full text-[10px] text-amber-400 mb-1">Anggota</div>
+                        <h4 class="font-medium text-sm text-white">Saniah</h4>
+                        <p class="text-xs text-zinc-600">Paspampas</p>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </section>
+                    
+                    
+
+    <!-- Gallery Section -->
+    <section id="galeri" class="py-24 bg-zinc-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-xs font-medium tracking-wider text-amber-500 uppercase">Dokumentasi</span>
+                <h2 class="text-3xl sm:text-4xl font-semibold mt-4 tracking-tight">
+                    Galeri Foto
+                </h2>
+                <p class="text-zinc-500 mt-4 max-w-xl mx-auto">
+                    Momen-momen berharga bersama PRASGA dalam mengabdi kepada Merah Putih
+                </p>
+            </div>
+            
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <button onclick="filterGallery('all')" class="filter-btn active px-5 py-2 rounded-full text-sm font-medium bg-amber-500 text-zinc-900 transition-all" data-filter="all">
+                    Semua
+                </button>
+                <button onclick="filterGallery('upacara')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-zinc-800 text-zinc-400 hover:bg-zinc-700 transition-all" data-filter="upacara">
+                    Upacara
+                </button>
+                <button onclick="filterGallery('latihan')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-zinc-800 text-zinc-400 hover:bg-zinc-700 transition-all" data-filter="latihan">
+                    Latihan
+                </button>
+                <button onclick="filterGallery('kegiatan')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-zinc-800 text-zinc-400 hover:bg-zinc-700 transition-all" data-filter="kegiatan">
+                    Kegiatan
+                </button>
+            </div>
+            
+            <!-- Gallery Grid -->
+            <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Gallery Item 1 - Large -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer md:col-span-2 md:row-span-2" data-category="upacara" onclick="openLightbox(this)">
+                    <div class="aspect-square md:aspect-auto md:h-full">
+                  <img src="https://z-cdn-media.chatglm.cn/files/907260b5-f6ca-4eff-808a-1c0080d4f24f.jpg?auth_key=1874331870-fa0ad4100ea946498b2ae761104361b2-0-c8c536175ae1aa4a90dba56d677f11f5" alt="Barisan Upacara" class="w-full h-full object-cover">
+                    </div>
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-6">
+                        <div>
+                            <h4 class="font-semibold text-lg">Upacara Hari Kemerdekaan</h4>
+                            <p class="text-sm text-zinc-400">17 Agustus 2025 (Kecamatan)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 2 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="latihan" onclick="openLightbox(this)">
+                <img src="https://z-cdn-media.chatglm.cn/files/edd909fa-9b57-4d8e-ab9b-29d3c92c42f5.jpg?auth_key=1874284302-c49ab28d39d74998b4df353f87ab7768-0-eeb5ff4fb19d89851251ee343ee0168a" alt="Latihan Barisan" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Latihan PBB</h4>
+                            <p class="text-xs text-zinc-400">Latihan Rutin</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 3 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="latihan" onclick="openLightbox(this)">
+                  <img src="https://z-cdn-media.chatglm.cn/files/58129cf3-6bf9-4442-aba9-c0c2100b55f0.jpg?auth_key=1874284737-5b0abee17696451c892db36cf74607eb-0-e88bbd67949a84acbef705120903b8db" alt="Foto Bersama Tim" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Latihan Formasi</h4>
+                            <p class="text-xs text-zinc-400">Persiapan Upacara</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 4 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="upacara" onclick="openLightbox(this)">
+                  <img src="https://z-cdn-media.chatglm.cn/files/2c250885-a9dc-4cad-9216-f39e041b0cca.jpg?auth_key=1874331951-3e19071a466e4f27a4dc7160e13f8599-0-45c8b07297ad89ff5305308ea82cda45" alt="Formasi Upacara" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Upacara Hari Kemerdekaan</h4>
+                            <p class="text-xs text-zinc-400">17 Agustus 2025 (Sekolah)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 5 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="kegiatan" onclick="openLightbox(this)">
+                   <img src="https://z-cdn-media.chatglm.cn/files/ea487e4a-4fe1-4e6d-8d18-43a7c82ab0d7.jpg?auth_key=1874326534-55eb7aef527443ad8630477eacbb52ec-0-1ba610776b366197a564541554bc92ad" alt="Outbound Team Building" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Liburan</h4>
+                            <p class="text-xs text-zinc-400">Pantai Anyer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 6 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="kegiatan" onclick="openLightbox(this)">
+                     <img src="https://z-cdn-media.chatglm.cn/files/6305c710-71d4-4c72-becc-40766fa00bbe.jpg?auth_key=1874326829-c93232d9e6164ba1bb577423a4523f40-0-7ba28bf307c0ad8322112fac741976fb" alt="Lomba LKBB" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">LKBB MAUK</h4>
+                            <p class="text-xs text-zinc-400">Persiapan Tampil</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 7 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="latihan" onclick="openLightbox(this)">
+                     <img src="https://z-cdn-media.chatglm.cn/files/929ef136-5cc9-402f-a7ae-4368488db1fa.jpg?auth_key=1874328298-11f4cbc21ebe4781a87980eaf8caac52-0-da84b8c19a28721479cadef9c0049cd8" alt="Kegiatan Bersama" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Foto Bersama</h4>
+                            <p class="text-xs text-zinc-400">Junior 026 dan Pembina</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 8 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="upacara" onclick="openLightbox(this)">
+                    <img src="https://z-cdn-media.chatglm.cn/files/32eb9c39-602e-41fc-81ea-b31cef96d833.JPG?auth_key=1874360159-d3b7130952c4411288aed9867aea4e79-0-9637e7774ebbefc02d364b53149c93a9" alt="Formasi Tim Upacara" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Tampil</h4>
+                            <p class="text-xs text-zinc-400">LKBB CORDOVA</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 9 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="kegiatan" onclick="openLightbox(this)">
+                   <img src="https://z-cdn-media.chatglm.cn/files/36bb7f1d-f7e9-4ef3-824c-d7f0548c0c76.jpg?auth_key=1874327204-dd2bfb985b0649d4b3841f7331e50fbf-0-69de29bdbcc544c2f968e961c46bc39e" alt="Foto Bersama Perpustakaan" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Pelantikan Anggota</h4>
+                            <p class="text-xs text-zinc-400">Angkatan 2025</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 10 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="latihan" onclick="openLightbox(this)">
+                    <img src="https://z-cdn-media.chatglm.cn/files/91b0e589-90cd-46f0-b7d2-cc8685060c20.jpg?auth_key=1874331113-02622e30cddb4330acc0a58f8247bae2-0-cffb916cf0ac5b0012b2fcc5a3d39a11" alt="Kegiatan Siswa" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Latihan Gabungan</h4>
+                            <p class="text-xs text-zinc-400">Kota Serang</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 11 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="upacara" onclick="openLightbox(this)">
+                  <img src="https://z-cdn-media.chatglm.cn/files/8cb239be-0f47-4746-93a8-8b0196142e40.jpg?auth_key=1874332656-30e07c166d0c4a6998fd40d2de53d8f1-0-d20e15d56bdd5515af05b4ea8bc48989" alt="Foto Bersama" class="w-full h-full object-cover">
+                    <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">Foto Bersama</h4>
+                            <p class="text-xs text-zinc-400">Sore Hari</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gallery Item 12 -->
+                <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer aspect-square" data-category="kegiatan" onclick="openLightbox(this)">
+                 <img src="https://z-cdn-media.chatglm.cn/files/dffa66b9-7b7e-4a29-bd11-49953ac13f84.jpg?auth_key=1874286109-9f3a73c984474000aad1cc4ebcee6d45-0-7c7884eed8dd365b58e057345104b762" alt="Kegiatan Resmi" class="w-full h-full object-cover">
+                   <div class="overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <div>
+                            <h4 class="font-medium text-sm">LKBB CORDOVA</h4>
+                            <p class="text-xs text-zinc-400">After Lomba</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox">
+        <button onclick="closeLightbox()" class="absolute top-6 right-6 w-12 h-12 bg-zinc-800 rounded-full flex items-center justify-center hover:bg-zinc-700 transition-colors z-10">
+            <span class="iconify text-2xl" data-icon="mdi:close"></span>
+        </button>
+        <img id="lightbox-image" src="" alt="" class="max-w-[90vw] max-h-[90vh] rounded-2xl shadow-2xl">
+    </div>
+
+    <!-- Contact Section -->
+    <section id="kontak" class="py-24 bg-zinc-950">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-xs font-medium tracking-wider text-amber-500 uppercase">Hubungi Kami</span>
+                <h2 class="text-3xl sm:text-4xl font-semibold mt-4 tracking-tight">
+                    Kontak & Media Sosial
+                </h2>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Contact Info -->
+                <div class="space-y-8">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-6">Informasi Kontak</h3>
+                        <div class="space-y-4">
+                            <a href="#" class="flex items-center gap-4 p-4 bg-zinc-900 rounded-2xl border border-white/5 hover:border-amber-500/30 transition-all group">
+                                <div class="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
+                                    <span class="iconify text-xl text-amber-500" data-icon="mdi:map-marker"></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-white">Alamat</h4>
+                                    <p class="text-sm text-zinc-500">Jl.Masjid Priyayi no 69, SMKN 6 Koster</p>
+                                </div>
+                            </a>
+                            
+                            <a href="#" class="flex items-center gap-4 p-4 bg-zinc-900 rounded-2xl border border-white/5 hover:border-amber-500/30 transition-all group">
+                                <div class="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
+                                    <span class="iconify text-xl text-amber-500" data-icon="mdi:instagram"></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-white">Instagram</h4>
+                                    <p class="text-sm text-zinc-500">Prasga.oficial</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Social Media -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-6">Media Sosial</h3>
+                        <div class="flex gap-4">
+                            <a href="#" class="w-12 h-12 bg-zinc-900 rounded-xl flex items-center justify-center border border-white/5 hover:bg-gradient-to-br hover:from-pink-500 hover:to-purple-600 hover:border-transparent transition-all group">
+                                <span class="iconify text-xl text-zinc-400 group-hover:text-white transition-colors" data-icon="mdi:instagram"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Form -->
+                <div class="bg-zinc-900 rounded-3xl p-8 border border-white/5">
+                    <h3 class="text-xl font-semibold mb-6">Kirim Pesan</h3>
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-zinc-400 mb-2">Nama Lengkap</label>
+                            <input type="text" placeholder="Masukkan nama Anda" class="w-full px-4 py-3 bg-zinc-800 border border-white/5 rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-zinc-400 mb-2">Email</label>
+                            <input type="email" placeholder="Masukkan email Anda" class="w-full px-4 py-3 bg-zinc-800 border border-white/5 rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-zinc-400 mb-2">Subjek</label>
+                            <input type="text" placeholder="Subjek pesan" class="w-full px-4 py-3 bg-zinc-800 border border-white/5 rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-zinc-400 mb-2">Pesan</label>
+                            <textarea rows="4" placeholder="Tulis pesan Anda..." class="w-full px-4 py-3 bg-zinc-800 border border-white/5 rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 transition-colors resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-4 bg-amber-500 text-zinc-900 font-semibold rounded-xl hover:bg-amber-400 transition-colors active:scale-[0.98]">
+                            Kirim Pesan
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-zinc-950 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center">
+                        <span class="iconify text-zinc-900 text-xl" data-icon="mdi:wolf"></span>
+                        <img src="https://z-cdn-media.chatglm.cn/files/80a8bd87-24da-4888-b5d2-b583aa961aab.jpg?auth_key=1874251981-1ebd298c58f744e185ac0da7842761cd-0-99dc3081063605b94e2c0ccf7569d9ac" alt="Logo Paskibra Serigala">
+                      </div>
+                    <div>
+                        <span class="font-bold text-lg">PRASGA</span>
+                        <p class="text-xs text-zinc-500">Paskibra SMKN 6 Koster</p>
+                    </div>
+                </div>
+                
+                <p class="text-sm text-zinc-500 text-center">
+                    © 2026 Siswa (Agung Gunawan Drajat)
+                </p>
+                
+                <div class="flex items-center gap-4">
+                    <a href="#" class="text-zinc-500 hover:text-amber-500 transition-colors">
+                        <span class="iconify text-xl" data-icon="mdi:instagram"></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+     <!-- Back to Top Button -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 bg-amber-500 text-zinc-900 rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all hover:bg-amber-400 active:scale-90 z-50">
+        <span class="iconify text-xl" data-icon="mdi:chevron-up"></span>
+    </button>
+
+    <script>
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-zinc-950/80', 'backdrop-blur-xl', 'border-b', 'border-white/5');
+            } else {
+                navbar.classList.remove('bg-zinc-950/80', 'backdrop-blur-xl', 'border-b', 'border-white/5');
+            }
+        });
+        
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu on link click
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+        
+        // Gallery Filter
+        function filterGallery(category) {
+            const items = document.querySelectorAll('.gallery-item');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-zinc-900');
+                btn.classList.add('bg-zinc-800', 'text-zinc-400');
+            });
+            
+            event.target.classList.remove('bg-zinc-800', 'text-zinc-400');
+            event.target.classList.add('bg-amber-500', 'text-zinc-900');
+            
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                    item.style.animation = 'fadeInUp 0.5s ease forwards';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Lightbox
+        function openLightbox(element) {
+            const img = element.querySelector('img');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImage = document.getElementById('lightbox-image');
+            
+            lightboxImage.src = img.src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close lightbox on background click
+        document.getElementById('lightbox').addEventListener('click', (e) => {
+            if (e.target.id === 'lightbox') {
+                closeLightbox();
+            }
+        });
+        
+        // Close lightbox on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+        
+        // Contact Form - Send Email via mailto
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value;
+            
+            // GANTI EMAIL INI DENGAN EMAIL ANDA
+            const toEmail = 'smkbisa6699@gmail.com';
+            
+            // Format email body
+            const emailBody = `Nama: ${name}%0DEmail: ${email}%0D%0D${message}`;
+            
+            // Create mailto link
+            const mailtoLink = `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${emailBody}`;
+            
+            // Open email client
+            window.location.href = mailtoLink;
+        });
+        
+        // Back to Top Button
+        const backToTop = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                backToTop.classList.remove('opacity-0', 'invisible');
+                backToTop.classList.add('opacity-100', 'visible');
+            } else {
+                backToTop.classList.add('opacity-0', 'invisible');
+                backToTop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Smooth Scroll for Navigation Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
